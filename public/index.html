@@ -1,0 +1,125 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Constancia</title><meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icono.png">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--t:#e9e4d8;--m:#8d897f;--l:#2c2b28;--a:#8fa8ff;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:#000;color:var(--t);font:16px/1.45 Barlow,system-ui,sans-serif;padding:env(safe-area-inset-top) 18px calc(40px + env(safe-area-inset-bottom));max-width:620px;margin-inline:auto}
+h1,h2,.big{font-family:'Barlow Condensed',sans-serif;line-height:1;margin:18px 0 8px}h1{font-size:44px}h2{font-size:26px}.big{font-size:88px}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--l)}
+button,input,select,textarea{font:inherit;color:var(--t);background:#000;border:1px solid var(--l);border-radius:2px;padding:10px;min-height:44px}
+input,select,textarea{width:100%;margin:4px 0}textarea{min-height:220px}input[type=range]{accent-color:var(--a);border:0;padding:0}
+button{cursor:pointer}.p{background:var(--t);color:#000;font-weight:600}:focus-visible{outline:2px solid var(--a)}
+nav{position:fixed;inset:0 auto 0 0;width:250px;background:#000;border-right:1px solid var(--t);padding:calc(20px + env(safe-area-inset-top)) 16px;transform:translateX(-101%);transition:transform .2s;z-index:2;overflow:auto}
+nav.on{transform:none}nav button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--l)}
+.f{display:flex;gap:8px;align-items:center}.f>*{flex:1}.r{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--l);padding:8px 0}.r span{flex:1;overflow-wrap:anywhere}.r button{border:0}
+small,.m{color:var(--m)}.sel{border-color:var(--a);color:var(--a)}
+svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.6}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.cal button{padding:4px 0;min-height:52px}.cal i{display:inline-block;width:5px;height:5px;margin:1px;border-radius:50%}
+</style></head><body><nav id="nav"></nav><div id="v"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const date=k=>new Date(k+'T12:00'),fmt=k=>date(k).toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+let user=null,uid=null,D,view='inicio',sel=key(new Date()),month=date(sel),tipo='barra',estado='',timer,recup=false;
+const ok=window.supabase&&CFG.url.startsWith('https');
+const sb=ok?supabase.createClient(CFG.url,CFG.key):null;
+const blank=()=>({t:0,gym:[1,3,5],aviso:'09:00',mov:{},dias:{}});
+const local=()=>{try{localStorage.setItem('c:u:'+uid,JSON.stringify(D))}catch{alert('No hay espacio en el teléfono para guardar.')}};
+const later=()=>{clearTimeout(timer);timer=setTimeout(sync,1500)};
+const save=()=>{local();later()};
+const conf=()=>{D.t=Date.now();save()};
+function merge(a,b){if(!b)return a;const r={...(b.t>a.t?b:a),dias:{...a.dias}};for(const k in b.dias)if(!r.dias[k]||b.dias[k].t>r.dias[k].t)r.dias[k]=b.dias[k];return r}
+async function sync(){if(!uid)return;const id=uid;try{
+const{data,error}=await sb.from('datos').select('data').eq('user_id',id).maybeSingle();if(error)throw error;if(id!==uid)return;
+const antes=JSON.stringify(D);D=merge(D,data?.data);local();
+const res=await sb.from('datos').upsert({user_id:id,data:D});if(res.error)throw res.error;
+estado='Respaldado en la nube';if(antes!==JSON.stringify(D)&&!document.activeElement.matches('input,textarea'))draw()}catch{estado='Sin conexión: se subirá más tarde'}
+const e=$('#st');if(e)e.textContent=estado}
+addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+const day=(k=sel)=>D.dias[k]||{};
+const edit=()=>{const d=D.dias[sel]??={};d.t=Date.now();return d};
+const list=(n,k=sel)=>day(k)[n]||[];
+const toca=k=>(D.gym.includes(date(k).getDay())&&!D.mov[k])||Object.values(D.mov).includes(k);
+
+const ICON={polea:'<circle cx="12" cy="6" r="4"/><path d="M8 6v13M16 6v7M5 19h6"/>',mancuerna:'<path d="M7 7v10M4 9v6M17 7v10M20 9v6M7 12h10"/>',barra:'<path d="M1 12h22M5 5v14M19 5v14"/>','máquina':'<path d="M4 21V3h13v5M4 21h16M17 8v7h-7v6"/>','corporal':'<circle cx="12" cy="4" r="2"/><path d="M5 8l7 2 7-2M12 10v5l-4 7M12 15l4 7"/>'};
+const icon=t=>`<svg viewBox="0 0 24 24" aria-label="${t}">${ICON[t]||''}</svg>`;
+const SEC={inicio:'Inicio',cal:'Calendario',gym:'Gimnasio',hab:'Hábitos',comida:'Alimentación',diario:'Diario',malas:'Malas decisiones',escuela:'Escuela',tareas:'Tareas',cuenta:'Cuenta y copia'};
+const COL={ej:'#8fa8ff',hab:'#8fcfa3',comida:'#e0c36a',malas:'#e0776a',escuela:'#c59be0',tareas:'#e9e4d8',diario:'#8d897f'};
+const HINT={hab:'Leí 20 páginas, caminé, fútbol…',comida:'Qué comiste',malas:'Qué pasó y qué harías distinto',escuela:'Examen, entrega, feriado…',tareas:'Algo para completar'};
+const txt=(n,x)=>n==='ej'?`${x.n}: ${x.kg} kg, ${x.s}×${x.r}`:x.t;
+const rows=(n,k=sel)=>list(n,k).map((x,i)=>`<div class="r">${n==='ej'?icon(x.tipo):''}${n==='tareas'?`<input type="checkbox" style="width:24px" data-c="${i}" ${x.ok?'checked':''}>`:''}<span>${esc(txt(n,x))}</span><button data-del="${n}:${i}" aria-label="Borrar">✕</button></div>`).join('')||'<p class="m">Todavía no hay nada anotado.</p>';
+const dayInput=()=>`<input type="date" id="day" value="${sel}" aria-label="Día">`;
+
+const V={
+inicio(){const hoy=sel=key(new Date());let prox='';for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()+i);for(const x of list('escuela',key(d)))prox+=`<div class="r"><span>${esc(x.t)}<br><small>${fmt(key(d))}</small></span></div>`}
+return `<div class="big" id="clock"></div><div>${fmt(hoy)}</div>
+<h2>${toca(hoy)?'Hoy toca gimnasio':'Hoy no toca gimnasio'}</h2><div class="m">${list('ej').length} ejercicios anotados.</div>
+<h2>Tareas de hoy</h2>${rows('tareas')}<button data-go="tareas">Agregar tarea</button><h2>Próximos 7 días en la escuela</h2>${prox||'<p class="m">Sin recordatorios.</p>'}`},
+cal(){const y=month.getFullYear(),m=month.getMonth(),off=(new Date(y,m,1).getDay()+6)%7;let c=['L','M','M','J','V','S','D'].map(x=>`<small style="text-align:center">${x}</small>`).join('')+'<span></span>'.repeat(off);
+for(let n=1;n<=new Date(y,m+1,0).getDate();n++){const k=key(new Date(y,m,n));c+=`<button data-k="${k}" class="${k===sel?'sel':''}">${toca(k)?'<u>'+n+'</u>':n}<br>${Object.keys(COL).map(s=>day(k)[s]?.length?`<i style="background:${COL[s]}"></i>`:'').join('')}</button>`}
+return `<div class="f"><button data-m="-1">Anterior</button><h2>${month.toLocaleDateString('es-AR',{month:'long',year:'numeric'})}</h2><button data-m="1">Siguiente</button></div><div class="cal">${c}</div><p class="m">Subrayado: toca gimnasio.</p><h2>${fmt(sel)}</h2>`+
+Object.keys(COL).map(s=>list(s).length?`<h2 style="color:${COL[s]}">${s==='ej'?'Gimnasio':SEC[s]}</h2>`+(s==='diario'?`<p>${esc(day().diario)}</p>`:list(s).map(x=>`<div class="r"><span>${esc(txt(s,x))}</span></div>`).join('')):'').join('')},
+gym(){const past=Object.keys(D.dias).filter(k=>list('ej',k).length);const now=new Date(),pref=key(now).slice(0,7);let t=0,h=0;for(let n=1;n<=now.getDate();n++){const k=pref+'-'+String(n).padStart(2,'0');if(toca(k)){t++;if(list('ej',k).length)h++}}
+return `${dayInput()}<p>Este mes fuiste ${h} de ${t} días que tocaban. ${past.length} entrenamientos en total.</p>
+<div class="f">${['D','L','M','M','J','V','S'].map((x,i)=>`<button data-g="${i}" class="${D.gym.includes(i)?'sel':''}">${x}</button>`).join('')}</div>
+${toca(sel)?'<h2>Posponer este día</h2><div class="f"><input type="date" id="to"><button data-mv>Mover</button></div>':''}
+<h2>Ejercicios</h2>${rows('ej')}<h2>Nuevo ejercicio</h2><div class="f">${Object.keys(ICON).map(k=>`<button data-t="${k}" class="${k===tipo?'sel':''}" style="padding:6px 0">${icon(k)}<br><small>${k}</small></button>`).join('')}</div>
+<input id="n" placeholder="Nombre del ejercicio"><div class="big"><span id="kg">20</span> kg</div><input type="range" id="w" min="0" max="300" step="2.5" value="20" aria-label="Peso">
+<div class="f"><label>Series<input id="s" type="number" value="3" min="1"></label><label>Repeticiones<input id="r" type="number" value="10" min="1"></label></div><button class="p" data-ej>Guardar ejercicio</button>`},
+diario(){return `${dayInput()}<textarea id="di" placeholder="¿Qué pasó y cómo te afectó?">${esc(day().diario?day().diario:'')}</textarea><small>Se guarda mientras escribís.</small>`},
+cuenta(){return `<p>${esc(user)}</p><p class="m" id="st">${estado}</p><h2>Notificaciones</h2><label>Hora del aviso diario<input type="time" id="aviso" value="${D.aviso}"></label><button class="p" data-push>Activar en este teléfono</button><h2>Copia</h2><button data-exp>Exportar copia</button><p><label>Restaurar una copia<input type="file" id="imp" accept=".json"></label></p><button data-out>Cerrar sesión</button>`}
+};
+const simple=n=>`${dayInput()}${rows(n)}<input id="t" placeholder="${HINT[n]}"><button class="p" data-add="${n}">Anotar</button>`;
+
+function draw(){
+if(!user||recup){$('#nav').hidden=true;$('#v').innerHTML='<h1>Constancia</h1>'+(!ok?'<p>No se puede conectar. Revisá config.js y tu conexión.</p>':recup?'<input id="k" type="password" placeholder="Nueva clave (8 o más)"><button class="p" data-new>Guardar clave</button>':'<input id="em" type="email" placeholder="Correo" autocomplete="email"><input id="k" type="password" placeholder="Clave (8 o más)"><input id="u" placeholder="Nombre de usuario (solo al crear la cuenta)"><button class="p" data-in>Entrar</button> <button data-up>Crear cuenta</button> <button data-rec>Olvidé mi clave</button>')+'<p id="err"></p>';return}
+$('#nav').hidden=false;$('#nav').innerHTML=Object.entries(SEC).map(([k,n])=>`<button data-go="${k}" class="${k===view?'sel':''}">${n}</button>`).join('');
+$('#v').innerHTML=`<header><button data-menu>Menú</button><span>${esc(user)}</span></header><h1>${SEC[view]}</h1>`+(V[view]?V[view]():simple(view));tick()}
+const tick=()=>{const c=$('#clock');if(c)c.textContent=new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false})};setInterval(tick,1000);
+
+const msg=t=>{const e=$('#err');if(e)e.textContent=t};
+async function auth(modo){if(!ok)return;const email=$('#em')?.value.trim(),password=$('#k')?.value;
+if(modo==='new'){const{error}=await sb.auth.updateUser({password});if(error)return msg('No se pudo cambiar la clave. Probá con una de 8 o más caracteres.');recup=false;return draw()}
+if(!email)return msg('Escribí tu correo.');
+if(modo==='rec'){const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});return msg(error?'No se pudo enviar el correo.':'Revisá tu correo para cambiar la clave.')}
+if(password.length<8)return msg('La clave necesita 8 o más caracteres.');
+const{data,error}=modo==='up'?await sb.auth.signUp({email,password,options:{data:{usuario:$('#u').value.trim()},emailRedirectTo:location.origin+location.pathname}}):await sb.auth.signInWithPassword({email,password});
+if(error)return msg(modo==='up'?'No se pudo crear la cuenta: '+error.message:'No se pudo entrar. Revisá correo y clave, y que hayas confirmado la cuenta.');
+if(!data.session)msg('Te mandamos un correo para confirmar la cuenta.')}
+function sesion(s){const id=s?.user.id||null;if(id===uid)return;uid=id;user=id&&(s.user.user_metadata.usuario||s.user.email);view='inicio';if(id){D=read('c:u:'+id,blank());sync()}draw()}
+async function push(){try{
+if(!('PushManager'in window))return alert('Este navegador no admite notificaciones. En iPhone, instalá primero la app en la pantalla de inicio.');
+if(await Notification.requestPermission()!=='granted')return alert('El permiso fue rechazado. Podés cambiarlo en los ajustes del teléfono.');
+const reg=await navigator.serviceWorker.ready;
+const pad='='.repeat((4-CFG.vapid.length%4)%4),raw=atob((CFG.vapid+pad).replace(/-/g,'+').replace(/_/g,'/'));
+const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(raw,c=>c.charCodeAt(0))});
+const{error}=await sb.from('push').upsert({endpoint:sub.endpoint,user_id:uid,sub:sub.toJSON(),tz:Intl.DateTimeFormat().resolvedOptions().timeZone});if(error)throw error;
+reg.showNotification('Constancia',{body:'Notificaciones activadas.',icon:'icono.png'})}catch{alert('No se pudieron activar las notificaciones. Revisá la conexión y la configuración.')}}
+async function salir(){await sync();try{const sub=await(await navigator.serviceWorker?.getRegistration())?.pushManager.getSubscription();if(sub){await sb.from('push').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}}catch{}await sb.auth.signOut({scope:'local'})}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){$('#nav').classList.remove('on');return}const d=b.dataset;
+if('menu'in d)return $('#nav').classList.toggle('on');
+if('in'in d)return auth('in');if('up'in d)return auth('up');if('rec'in d)return auth('rec');if('new'in d)return auth('new');if('push'in d)return push();if('out'in d)return salir();
+if(d.go){view=d.go;$('#nav').classList.remove('on')}
+else if(d.k)sel=d.k;
+else if(d.m)month.setMonth(month.getMonth()+ +d.m,1);
+else if(d.g){const i=+d.g;D.gym=D.gym.includes(i)?D.gym.filter(x=>x!==i):[...D.gym,i];conf()}
+else if(d.t){document.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('sel',x===b));tipo=d.t;return}
+else if('mv'in d){const to=$('#to').value;if(!to||toca(to))return alert('Elegí un día en el que no toque gimnasio.');const orig=Object.keys(D.mov).find(k=>D.mov[k]===sel)||sel;delete D.mov[orig];if(to!==orig)D.mov[orig]=to;sel=to;conf()}
+else if('ej'in d){const n=$('#n').value.trim();if(!n)return $('#n').focus();(edit().ej??=[]).push({tipo,n,kg:+$('#w').value,s:+$('#s').value,r:+$('#r').value});save()}
+else if(d.add){const t=$('#t').value.trim();if(!t)return;(edit()[d.add]??=[]).push({t});save()}
+else if(d.del){if(!confirm('¿Borrar este registro?'))return;const[n,i]=d.del.split(':');edit()[n].splice(+i,1);save()}
+else if('exp'in d){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='constancia-'+key(new Date())+'.json';a.click();return}
+draw()});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='w')$('#kg').textContent=t.value;if(t.id==='di'){const d=edit();d.diario=t.value;save()}});
+document.addEventListener('change',async e=>{const t=e.target;
+if(t.id==='day'&&t.value)sel=t.value;else if(t.id==='aviso'&&t.value){D.aviso=t.value;conf()}
+else if(t.dataset.c){edit().tareas[+t.dataset.c].ok=t.checked;save()}
+else if(t.id==='imp'){try{const x=JSON.parse(await t.files[0].text());if(!x.dias||!x.mov||!Array.isArray(x.gym))throw 0;if(!confirm('Los días de la copia van a reemplazar a los mismos días de tu cuenta.'))return;for(const k in x.dias)x.dias[k].t=Date.now();D=merge(D,{...x,t:Date.now()});save()}catch{return alert('Ese archivo no es una copia válida.')}}else return;draw()});
+draw();if(ok)sb.auth.onAuthStateChange((ev,s)=>setTimeout(()=>{if(ev==='PASSWORD_RECOVERY')recup=true;sesion(s);if(recup)draw()}));
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>

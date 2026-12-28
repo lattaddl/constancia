@@ -1,0 +1,5 @@
+.env*
+*.zip
+constancia-*.json
+.vercel
+node_modules
