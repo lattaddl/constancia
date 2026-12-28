@@ -1,6 +1,6 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Constancia</title><meta name="theme-color" content="#000000">
+<title>RedOwn</title><meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icono.png">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
 <style>
@@ -77,7 +77,7 @@ cuenta(){return `<p>${esc(user)}</p><p class="m" id="st">${estado}</p><h2>Notifi
 const simple=n=>`${dayInput()}${rows(n)}<input id="t" placeholder="${HINT[n]}"><button class="p" data-add="${n}">Anotar</button>`;
 
 function draw(){
-if(!user||recup){$('#nav').hidden=true;$('#v').innerHTML='<h1>Constancia</h1>'+(!ok?'<p>No se puede conectar. Revisá config.js y tu conexión.</p>':recup?'<input id="k" type="password" placeholder="Nueva clave (8 o más)"><button class="p" data-new>Guardar clave</button>':'<input id="em" type="email" placeholder="Correo" autocomplete="email"><input id="k" type="password" placeholder="Clave (8 o más)"><input id="u" placeholder="Nombre de usuario (solo al crear la cuenta)"><button class="p" data-in>Entrar</button> <button data-up>Crear cuenta</button> <button data-rec>Olvidé mi clave</button>')+'<p id="err"></p>';return}
+if(!user||recup){$('#nav').hidden=true;$('#v').innerHTML='<h1>RedOwN</h1>'+(!ok?'<p>No se puede conectar. Revisá config.js y tu conexión.</p>':recup?'<input id="k" type="password" placeholder="Nueva clave (8 o más)"><button class="p" data-new>Guardar clave</button>':'<input id="em" type="email" placeholder="Correo" autocomplete="email"><input id="k" type="password" placeholder="Clave (8 o más)"><input id="u" placeholder="Nombre de usuario (solo al crear la cuenta)"><button class="p" data-in>Entrar</button> <button data-up>Crear cuenta</button> <button data-rec>Olvidé mi clave</button>')+'<p id="err"></p>';return}
 $('#nav').hidden=false;$('#nav').innerHTML=Object.entries(SEC).map(([k,n])=>`<button data-go="${k}" class="${k===view?'sel':''}">${n}</button>`).join('');
 $('#v').innerHTML=`<header><button data-menu>Menú</button><span>${esc(user)}</span></header><h1>${SEC[view]}</h1>`+(V[view]?V[view]():simple(view));tick()}
 const tick=()=>{const c=$('#clock');if(c)c.textContent=new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false})};setInterval(tick,1000);
@@ -99,7 +99,7 @@ const reg=await navigator.serviceWorker.ready;
 const pad='='.repeat((4-CFG.vapid.length%4)%4),raw=atob((CFG.vapid+pad).replace(/-/g,'+').replace(/_/g,'/'));
 const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(raw,c=>c.charCodeAt(0))});
 const{error}=await sb.from('push').upsert({endpoint:sub.endpoint,user_id:uid,sub:sub.toJSON(),tz:Intl.DateTimeFormat().resolvedOptions().timeZone});if(error)throw error;
-reg.showNotification('Constancia',{body:'Notificaciones activadas.',icon:'icono.png'})}catch{alert('No se pudieron activar las notificaciones. Revisá la conexión y la configuración.')}}
+reg.showNotification('RedOwn',{body:'Notificaciones activadas.',icon:'icono.png'})}catch{alert('No se pudieron activar las notificaciones. Revisá la conexión y la configuración.')}}
 async function salir(){await sync();try{const sub=await(await navigator.serviceWorker?.getRegistration())?.pushManager.getSubscription();if(sub){await sb.from('push').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}}catch{}await sb.auth.signOut({scope:'local'})}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){$('#nav').classList.remove('on');return}const d=b.dataset;
 if('menu'in d)return $('#nav').classList.toggle('on');
@@ -113,7 +113,7 @@ else if('mv'in d){const to=$('#to').value;if(!to||toca(to))return alert('Elegí 
 else if('ej'in d){const n=$('#n').value.trim();if(!n)return $('#n').focus();(edit().ej??=[]).push({tipo,n,kg:+$('#w').value,s:+$('#s').value,r:+$('#r').value});save()}
 else if(d.add){const t=$('#t').value.trim();if(!t)return;(edit()[d.add]??=[]).push({t});save()}
 else if(d.del){if(!confirm('¿Borrar este registro?'))return;const[n,i]=d.del.split(':');edit()[n].splice(+i,1);save()}
-else if('exp'in d){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='constancia-'+key(new Date())+'.json';a.click();return}
+else if('exp'in d){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='RedOwn-'+key(new Date())+'.json';a.click();return}
 draw()});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='w')$('#kg').textContent=t.value;if(t.id==='di'){const d=edit();d.diario=t.value;save()}});
 document.addEventListener('change',async e=>{const t=e.target;
