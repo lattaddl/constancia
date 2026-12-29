@@ -3,3 +3,4 @@
 constancia-*.json
 .vercel
 node_modules
+dist

@@ -1,0 +1,10 @@
+{
+  "name": "redown",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/copiar.js && tailwindcss -i estilos/app.css -o dist/css/app.css --minify",
+    "dev": "npm run build && serve dist",
+    "format": "prettier --write web/js estilos"
+  },
+  "devDependencies": { "prettier": "^3.3.3", "serve": "^14.2.4", "tailwindcss": "3.4.17" }
+}

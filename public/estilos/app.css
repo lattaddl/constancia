@@ -1,0 +1,121 @@
+/* Estilos de RedOwn con Tailwind. Las clases propias se arman con @apply. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Base */
+:root { color-scheme: dark; }
+body { @apply min-h-screen bg-black px-4 pb-28 font-sans text-[15px] leading-normal text-white; }
+p { @apply my-2; }
+h1, h2, .big, .num { @apply m-0 font-titulo leading-tight; }
+h1 { @apply text-3xl; }
+h2 { @apply mb-3 text-[17px]; }
+h2::first-letter { @apply uppercase; }
+small, .m { @apply text-neutral-400; }
+button, input, textarea { @apply min-h-[44px] rounded-xl border border-white/10 bg-black px-3 py-2 text-white transition; }
+input, textarea { @apply my-1 w-full; }
+textarea { @apply min-h-[130px]; }
+input[type=range] { @apply border-0 p-0 accent-white; }
+button { @apply cursor-pointer hover:border-white active:scale-95; }
+:focus-visible { @apply outline outline-2 outline-offset-2 outline-white; }
+svg { @apply size-6 shrink-0 fill-none stroke-current; stroke-width: 1.6; stroke-linecap: round; }
+i { @apply m-px inline-block size-[5px] rounded-full; }
+.cta, .sel { @apply !border-white !bg-white font-bold !text-black; }
+
+/* Estructura */
+header { @apply flex items-center justify-between gap-3 py-4; }
+.tablero { @apply grid grid-cols-12 gap-3.5; }
+.p3, .p4, .p5, .p6, .p7, .p8, .p12 { @apply col-span-12 min-w-0 rounded-2xl border border-white/10 bg-neutral-950/90 p-4 transition duration-300 hover:border-white/40; }
+.p3 { @apply col-span-6; }
+.f { @apply flex items-center gap-2; }
+.f > * { @apply min-w-0 flex-1; }
+.w { @apply mb-3 flex flex-wrap gap-1.5; }
+.r { @apply flex items-center gap-3 border-b border-white/10 py-2; animation: sube .35s backwards; }
+.r span { @apply flex-1 break-words; }
+.r button { @apply border-0 bg-transparent; }
+
+/* Navegación */
+nav { @apply fixed inset-x-2 bottom-2 z-10 flex gap-1 overflow-x-auto rounded-2xl border border-white/10 bg-neutral-950/95 p-1.5; }
+nav button { @apply flex min-w-[76px] flex-col items-center gap-0.5 whitespace-nowrap border-0 bg-transparent text-[10px]; }
+
+/* Componentes */
+.big { @apply text-[clamp(52px,11vw,104px)] tracking-tighter text-transparent; background: linear-gradient(100deg,#fff 40%,#555 50%,#fff 60%) 0/250% 100%; -webkit-background-clip: text; background-clip: text; animation: brillo 6s linear infinite; }
+.num { @apply text-4xl; }
+.cal { @apply grid grid-cols-7 gap-1 text-center; }
+.cal button { @apply min-h-[48px] px-0 py-1; }
+.cal .toca { @apply border-white/50; }
+.cal .hoy { @apply ring-2 ring-white; }
+.anillo { @apply grid size-[84px] place-items-center rounded-full; background: conic-gradient(#fff var(--v), #222 0); }
+.anillo b { @apply grid size-[68px] place-items-center rounded-full bg-neutral-950 font-titulo; }
+.bars { @apply flex h-[150px] items-end gap-2; }
+.bars div { @apply flex h-full flex-1 flex-col justify-end text-center; }
+.bars u { @apply block min-h-[3px] origin-bottom rounded-t-md; background: linear-gradient(#fff,#444); animation: crece .8s backwards; }
+
+/* Marca */
+.login { @apply mx-auto mt-[4vh] max-w-sm text-center; animation: sube .7s; }
+.login button { @apply my-1; }
+.portada { @apply mx-auto w-full; animation: flota 6s ease-in-out infinite alternate; }
+.logo { @apply mx-auto h-20 w-44; stroke-width: 4; }
+.logo circle { stroke-width: 1.5; }
+.dibuja * { stroke-dasharray: 1; animation: dibuja 1.8s ease both; }
+.marca { @apply font-titulo text-xl tracking-[.6em]; }
+
+/* Fondo animado */
+body::before, body::after { content: ''; position: fixed; inset: -60px; z-index: -1; pointer-events: none; }
+body::before { background-image: linear-gradient(#ffffff14 1px,transparent 1px), linear-gradient(90deg,#ffffff14 1px,transparent 1px); background-size: 56px 56px; animation: grilla 12s linear infinite; -webkit-mask: radial-gradient(#000,transparent 75%); mask: radial-gradient(#000,transparent 75%); }
+body::after { background: radial-gradient(420px at 20% 10%,#ffffff17,transparent), radial-gradient(500px at 85% 80%,#ffffff10,transparent); animation: luz 14s ease-in-out infinite alternate; }
+
+/* Escritorio */
+@screen lg {
+  body { @apply pb-8 pl-60 pr-7; }
+  .p3 { @apply col-span-3; } .p4 { @apply col-span-4; } .p5 { @apply col-span-5; }
+  .p6 { @apply col-span-6; } .p7 { @apply col-span-7; } .p8 { @apply col-span-8; }
+  nav { @apply bottom-3.5 left-3.5 right-auto top-3.5 w-[200px] flex-col overflow-auto; }
+  nav button { @apply flex-row gap-3 p-2.5 text-sm; }
+}
+
+/* Animaciones */
+.enter .tablero > div { animation: sube .6s backwards cubic-bezier(.2,.8,.2,1); }
+.enter .tablero > div:nth-child(n+3) { animation-delay: .1s; }
+.enter .tablero > div:nth-child(n+6) { animation-delay: .2s; }
+@keyframes sube { from { opacity: 0; transform: translateY(22px); } }
+@keyframes grilla { to { transform: translate(56px,56px); } }
+@keyframes luz { to { transform: translate(60px,-40px) scale(1.15); } }
+@keyframes brillo { to { background-position: -250% 0; } }
+@keyframes crece { from { transform: scaleY(0); } }
+@keyframes flota { to { transform: translateY(-10px); } }
+@keyframes dibuja { from { stroke-dashoffset: 1; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Proporciones y centrado */
+header, .tablero { width: 100%; max-width: 1240px; margin-inline: auto; }
+button svg { margin-inline: auto; }
+input[type=checkbox] { width: 20px; height: 20px; min-height: 0; margin: 0; accent-color: #fff; flex: none; }
+.f { align-items: flex-end; }
+.cta { width: 100%; margin-top: 6px; }
+.tipos { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-block: 6px; }
+.tipos button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px 2px; min-height: 68px; overflow: hidden; }
+.tipos small { font-size: 10px; color: inherit; }
+.cal { gap: 6px; }
+.cal button { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 52px; line-height: 1.2; }
+.puntos { display: flex; justify-content: center; flex-wrap: wrap; height: 7px; overflow: hidden; }
+.dato { display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; min-height: 180px; }
+.dato h2 { margin: 0; }
+.dato .big, .dato .num { font-size: 52px; line-height: 84px; }
+.anillo { margin-inline: auto; }
+.login { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 340px; margin: 0 auto; padding-block: 24px; }
+.login input, .login .cta { width: 100%; margin: 5px 0; }
+.portada { width: min(280px, 75vw); height: auto; margin: 0 auto 8px; animation: none; }
+.marca { margin: 0; padding-left: .6em; font-size: 22px; }
+.lema { margin: 4px 0 20px; }
+.secundarios { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin-top: 4px; }
+.marca-nav { display: none; }
+@media (min-width: 1024px) {
+  .marca-nav { display: block; width: 130px; margin: 14px auto 18px; flex: none; }
+  nav button svg { margin: 0; }
+}
+nav[hidden] { display: none; }
+.marca { letter-spacing: .6em; font-family: Syne, system-ui, sans-serif; }
+.tablero { align-items: start; }
+.f h2 { align-self: center; }
+.tipos br { display: none; }

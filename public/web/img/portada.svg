@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320"><g><circle cx="160" cy="160" r="152" fill="none" stroke="#fff" stroke-opacity=".18"/><circle cx="160" cy="8" r="3" fill="#fff"/><animateTransform attributeName="transform" type="rotate" from="0 160 160" to="360 160 160" dur="40s" repeatCount="indefinite"/></g><g><circle cx="160" cy="160" r="136" fill="none" stroke="#fff" stroke-opacity=".35" stroke-dasharray="1 7"/><circle cx="160" cy="24" r="3" fill="#fff"/><animateTransform attributeName="transform" type="rotate" from="0 160 160" to="-360 160 160" dur="60s" repeatCount="indefinite"/></g><g><circle cx="160" cy="160" r="120" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width=".7"/><circle cx="160" cy="40" r="3" fill="#fff"/><animateTransform attributeName="transform" type="rotate" from="0 160 160" to="360 160 160" dur="24s" repeatCount="indefinite"/></g><g transform="translate(72.4 118) scale(.72)"><g fill="#fff">
+<path d="M14 20h15v2.5H14zM20 20h9v60h-9zM14 77.5h21V80H14z"/>
+<path d="M29 20h15c14 0 23 6.5 23 16.5S58 53 44 53H29v-3h13c9 0 14-4.500 14-13.500S51 23 42 23H29z"/>
+<path d="M38 52h12l22 28H60z"/>
+<path fill-rule="evenodd" d="M106 19a30 31 0 110 62 30 31 0 110-62zm0 3a19 28 0 100 56 19 28 0 100-56z"/>
+<path d="M142 20h21v2.500h-21zM146 20h12l17 55-4 5h-8zM171 80l15-50 3 6-14 44zM182 30h9l17 45-4 5h-7zM204 80l16-60h4l-17 60zM213 20h17v2.500h-17z"/>
+</g></g></svg>
